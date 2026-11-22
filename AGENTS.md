@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The site is one scrolling landing page (`src/routes/index.tsx`) built from section components in `src/components/savor/`; the brief explicitly asked for smooth-scroll section navigation, so hash anchors are intentional here.
+- All site content (menu, gallery, reviews, contact, hours) lives in `src/data/savor.ts`; edit content there, not in components.
+- Reservation/contact validation lives in `src/lib/reservation.ts` and is covered by `src/lib/reservation.test.ts`; forms are front-end demos with no backend, so confirmations must say no real booking was made.
