@@ -81,6 +81,8 @@ export type ReservationValues = {
   requests: string;
 };
 
+export type ValidatedReservation = z.infer<ReturnType<typeof createReservationSchema>>;
+
 export type ReservationErrors = Partial<Record<keyof ReservationValues, string | undefined>>;
 
 export function validateReservation(values: ReservationValues, today: string) {

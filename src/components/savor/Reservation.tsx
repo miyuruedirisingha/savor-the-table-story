@@ -3,6 +3,7 @@ import { CalendarCheck, Clock, Phone, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { contactInfo, openingHours } from "@/data/savor";
+import { submitReservation } from "@/server/reservations";
 import {
   MAX_GUESTS,
   formatSlot,
@@ -39,6 +40,8 @@ export function Reservation() {
   const [errors, setErrors] = useState<ReservationErrors>({});
   const [confirmed, setConfirmed] = useState<ReservationValues | null>(null);
   const [today, setToday] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   useEffect(() => setToday(toISODate(new Date())), []);
 
@@ -55,9 +58,10 @@ export function Reservation() {
         return next;
       });
       if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
+      if (serverError) setServerError("");
     };
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const result = validateReservation(values, toISODate(new Date()));
     if (!result.success) {
@@ -66,9 +70,25 @@ export function Reservation() {
       if (first) document.getElementById(`res-${first}`)?.focus();
       return;
     }
-    setErrors({});
-    setConfirmed(values);
-    setValues(empty);
+    setSubmitting(true);
+    setServerError("");
+    try {
+      const response = await submitReservation({ data: values });
+      if (!response.success) {
+        setErrors(response.errors);
+        const first = Object.keys(response.errors)[0];
+        if (first) document.getElementById(`res-${first}`)?.focus();
+        return;
+      }
+      setErrors({});
+      setConfirmed(values);
+      setValues(empty);
+    } catch (error) {
+      console.error(error);
+      setServerError("We couldn't send your request. Please try again or call us directly.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const err = (k: keyof ReservationValues) => ({
@@ -133,8 +153,7 @@ export function Reservation() {
                   <span className="text-foreground">{formatSlot(confirmed.time)}</span>.
                 </p>
                 <p className="mt-6 rounded-lg border border-primary/30 bg-background/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-                  This is a demo preview — no table has been booked yet. Online reservations will be
-                  confirmed by email once booking goes live.
+                  Your request is pending. We will confirm your table by email once it has been reviewed.
                 </p>
                 <Button variant="outlineGold" size="pill" className="mt-8" onClick={() => setConfirmed(null)}>
                   Make another request
@@ -188,12 +207,14 @@ export function Reservation() {
                   />
                 </FormField>
                 <div className="sm:col-span-2">
-                  <Button type="submit" variant="gold" size="xl" className="w-full">
-                    Book Now
+                  <Button type="submit" variant="gold" size="xl" className="w-full" disabled={submitting}>
+                    {submitting ? "Sending..." : "Request a Table"}
                   </Button>
-                  <p className="mt-4 text-center text-xs text-muted-foreground">
-                    Demo form — requests are not sent to the restaurant yet.
-                  </p>
+                  {serverError && (
+                    <p className="mt-4 text-center text-xs text-destructive" role="alert">
+                      {serverError}
+                    </p>
+                  )}
                 </div>
               </form>
             )}
