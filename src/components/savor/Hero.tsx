@@ -3,7 +3,11 @@ import { images } from "@/data/savor";
 
 export function Hero() {
   return (
-    <section id="home" aria-labelledby="hero-title" className="relative flex min-h-[100svh] items-center overflow-hidden">
+    <section
+      id="home"
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[100svh] items-center overflow-hidden"
+    >
       <img
         src={images.hero}
         alt="Seared steak with glossy jus and microgreens on a dark stone plate, by candlelight"

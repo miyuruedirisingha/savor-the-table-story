@@ -1,17 +1,12 @@
-
-import {
-  pgEnum,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Reservation status options
-export const reservationStatusEnum = pgEnum(
-  "reservation_status",
-  ["pending", "confirmed", "cancelled", "rejected"]
-);
+export const reservationStatusEnum = pgEnum("reservation_status", [
+  "pending",
+  "confirmed",
+  "cancelled",
+  "rejected",
+]);
 
 // Reservations table
 export const reservations = pgTable("reservations", {
@@ -27,9 +22,7 @@ export const reservations = pgTable("reservations", {
 
   requests: text("requests").notNull().default(""),
 
-  status: reservationStatusEnum("status")
-    .notNull()
-    .default("pending"),
+  status: reservationStatusEnum("status").notNull().default("pending"),
 
   createdAt: timestamp("created_at", {
     withTimezone: true,

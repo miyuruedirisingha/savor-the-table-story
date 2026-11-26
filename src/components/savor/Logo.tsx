@@ -2,7 +2,11 @@ import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <a href="#home" aria-label="SAVOR — back to top" className={cn("group inline-flex flex-col leading-none", className)}>
+    <a
+      href="#home"
+      aria-label="SAVOR — back to top"
+      className={cn("group inline-flex flex-col leading-none", className)}
+    >
       <span className="font-display text-3xl font-semibold tracking-[0.28em] text-foreground transition-colors group-hover:text-primary">
         SAVOR
       </span>

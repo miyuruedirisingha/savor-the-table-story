@@ -9,7 +9,13 @@ interface SectionHeadingProps {
   id?: string;
 }
 
-export function SectionHeading({ eyebrow, title, description, align = "center", id }: SectionHeadingProps) {
+export function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  align = "center",
+  id,
+}: SectionHeadingProps) {
   const centered = align === "center";
   return (
     <Reveal className={cn("max-w-2xl", centered && "mx-auto text-center")}>
@@ -22,7 +28,9 @@ export function SectionHeading({ eyebrow, title, description, align = "center", 
         {title}
       </h2>
       {description && (
-        <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">{description}</p>
+        <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          {description}
+        </p>
       )}
     </Reveal>
   );

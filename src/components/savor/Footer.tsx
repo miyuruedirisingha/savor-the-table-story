@@ -9,8 +9,8 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            A modern international restaurant in Colombo, serving local and world flavors with
-            fresh ingredients and warm hospitality.
+            A modern international restaurant in Colombo, serving local and world flavors with fresh
+            ingredients and warm hospitality.
           </p>
           <SocialLinks className="mt-6" />
         </div>
@@ -20,7 +20,10 @@ export function Footer() {
           <ul className="mt-6 space-y-3">
             {[...navItems, { id: "reservation", label: "Book a Table" }].map((item) => (
               <li key={item.id}>
-                <a href={`#${item.id}`} className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                <a
+                  href={`#${item.id}`}
+                  className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                >
                   {item.label}
                 </a>
               </li>
@@ -45,10 +48,17 @@ export function Footer() {
           <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
             <li>{contactInfo.address}</li>
             <li>
-              <a href={contactInfo.phoneHref} className="transition-colors hover:text-primary">{contactInfo.phone}</a>
+              <a href={contactInfo.phoneHref} className="transition-colors hover:text-primary">
+                {contactInfo.phone}
+              </a>
             </li>
             <li>
-              <a href={`mailto:${contactInfo.email}`} className="break-all transition-colors hover:text-primary">{contactInfo.email}</a>
+              <a
+                href={`mailto:${contactInfo.email}`}
+                className="break-all transition-colors hover:text-primary"
+              >
+                {contactInfo.email}
+              </a>
             </li>
           </ul>
         </address>

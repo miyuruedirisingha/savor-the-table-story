@@ -53,7 +53,10 @@ export function Gallery() {
                   loading="lazy"
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <span className="absolute inset-0 bg-card-image opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
+                <span
+                  className="absolute inset-0 bg-card-image opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  aria-hidden
+                />
                 <span className="absolute inset-x-4 bottom-4 flex translate-y-3 items-center justify-between text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                   <span className="font-display text-xl text-foreground">{img.caption}</span>
                   <Expand className="size-4 text-primary" aria-hidden />
@@ -92,7 +95,9 @@ export function Gallery() {
                 </button>
               </div>
               <figcaption className="flex items-center justify-between gap-4 px-6 py-4">
-                <DialogTitle className="font-display text-2xl font-medium">{current.caption}</DialogTitle>
+                <DialogTitle className="font-display text-2xl font-medium">
+                  {current.caption}
+                </DialogTitle>
                 <DialogDescription className="text-xs uppercase tracking-[0.2em]">
                   {(index ?? 0) + 1} / {count}
                 </DialogDescription>

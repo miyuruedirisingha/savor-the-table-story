@@ -1,4 +1,3 @@
-
 import type { ValidatedReservation } from "@/lib/reservation";
 import { getDb } from "./db";
 import { reservations } from "./db/schema";
@@ -9,9 +8,7 @@ export type ReservationRecord = ValidatedReservation & {
   createdAt: string;
 };
 
-export async function saveReservation(
-  data: ValidatedReservation
-): Promise<ReservationRecord> {
+export async function saveReservation(data: ValidatedReservation): Promise<ReservationRecord> {
   const db = getDb();
 
   const [savedReservation] = await db

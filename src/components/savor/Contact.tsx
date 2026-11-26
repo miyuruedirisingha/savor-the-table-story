@@ -55,9 +55,18 @@ export function Contact() {
   });
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section-y scroll-mt-16 bg-surface/40">
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className="section-y scroll-mt-16 bg-surface/40"
+    >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading id="contact-title" eyebrow="Find Us" title="Visit Us" description="In the heart of Colombo — we'd love to welcome you." />
+        <SectionHeading
+          id="contact-title"
+          eyebrow="Find Us"
+          title="Visit Us"
+          description="In the heart of Colombo — we'd love to welcome you."
+        />
 
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map(({ icon: Icon, title, lines, href }, i) => {
@@ -68,7 +77,10 @@ export function Contact() {
                 </span>
                 <h3 className="mt-5 text-2xl">{title}</h3>
                 {lines.map((l) => (
-                  <p key={l} className="mt-2 break-words text-sm leading-relaxed text-muted-foreground">
+                  <p
+                    key={l}
+                    className="mt-2 break-words text-sm leading-relaxed text-muted-foreground"
+                  >
                     {l}
                   </p>
                 ))}
@@ -79,7 +91,12 @@ export function Contact() {
             return (
               <Reveal as="li" key={title} delay={i * 90}>
                 {href ? (
-                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={cls}>
+                  <a
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className={cls}
+                  >
                     {body}
                   </a>
                 ) : (
@@ -111,16 +128,45 @@ export function Contact() {
 
           <Reveal delay={120} className="rounded-2xl border border-border bg-background p-6 sm:p-9">
             <h3 className="text-3xl">Send us a message</h3>
-            <p className="mt-2 text-sm text-muted-foreground">Questions about events, private dining or the menu.</p>
-            <form noValidate onSubmit={onSubmit} aria-label="Contact" className="mt-7 grid gap-x-5 gap-y-2 sm:grid-cols-2">
+            <p className="mt-2 text-sm text-muted-foreground">
+              Questions about events, private dining or the menu.
+            </p>
+            <form
+              noValidate
+              onSubmit={onSubmit}
+              aria-label="Contact"
+              className="mt-7 grid gap-x-5 gap-y-2 sm:grid-cols-2"
+            >
               <FormField id="contact-name" label="Name" required error={errors.name}>
-                <input {...bind("name")} className="field" autoComplete="name" placeholder="Your name" />
+                <input
+                  {...bind("name")}
+                  className="field"
+                  autoComplete="name"
+                  placeholder="Your name"
+                />
               </FormField>
               <FormField id="contact-email" label="Email" required error={errors.email}>
-                <input {...bind("email")} type="email" className="field" autoComplete="email" placeholder="you@example.com" />
+                <input
+                  {...bind("email")}
+                  type="email"
+                  className="field"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                />
               </FormField>
-              <FormField id="contact-message" label="Message" required error={errors.message} className="sm:col-span-2">
-                <textarea {...bind("message")} rows={4} className="field h-auto py-3" placeholder="How can we help?" />
+              <FormField
+                id="contact-message"
+                label="Message"
+                required
+                error={errors.message}
+                className="sm:col-span-2"
+              >
+                <textarea
+                  {...bind("message")}
+                  rows={4}
+                  className="field h-auto py-3"
+                  placeholder="How can we help?"
+                />
               </FormField>
               <div className="flex flex-col-reverse items-start gap-6 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                 <SocialLinks />

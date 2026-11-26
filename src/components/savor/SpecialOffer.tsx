@@ -13,14 +13,20 @@ export function SpecialOffer() {
           className="absolute inset-0 size-full object-cover"
         />
         <div className="absolute inset-0 bg-special-overlay" aria-hidden />
-        <div className="pointer-events-none absolute inset-4 rounded-2xl border border-primary/20 sm:inset-6" aria-hidden />
+        <div
+          className="pointer-events-none absolute inset-4 rounded-2xl border border-primary/20 sm:inset-6"
+          aria-hidden
+        />
 
         <div className="relative max-w-xl px-8 py-20 sm:px-14 lg:py-28">
           <p className="eyebrow flex items-center gap-4">
             <span className="gold-rule" aria-hidden />
             Chef's Selection
           </p>
-          <h2 id="special-title" className="mt-5 text-4xl uppercase leading-[1.1] tracking-wide sm:text-5xl">
+          <h2
+            id="special-title"
+            className="mt-5 text-4xl uppercase leading-[1.1] tracking-wide sm:text-5xl"
+          >
             A Special Taste,
             <br />
             <em className="font-normal normal-case text-primary">just for you</em>

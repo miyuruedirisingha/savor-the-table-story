@@ -87,7 +87,8 @@ export type ReservationErrors = Partial<Record<keyof ReservationValues, string |
 
 export function validateReservation(values: ReservationValues, today: string) {
   const result = createReservationSchema(today).safeParse(values);
-  if (result.success) return { success: true as const, data: result.data, errors: {} as ReservationErrors };
+  if (result.success)
+    return { success: true as const, data: result.data, errors: {} as ReservationErrors };
   const errors: ReservationErrors = {};
   for (const issue of result.error.issues) {
     const key = issue.path[0] as keyof ReservationValues | undefined;

@@ -87,12 +87,7 @@
     "public.reservation_status": {
       "name": "reservation_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "confirmed",
-        "cancelled",
-        "rejected"
-      ]
+      "values": ["pending", "confirmed", "cancelled", "rejected"]
     }
   },
   "schemas": {},

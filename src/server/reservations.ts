@@ -1,10 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import {
-  toISODate,
-  validateReservation,
-  type ReservationValues,
-} from "@/lib/reservation";
+import { toISODate, validateReservation, type ReservationValues } from "@/lib/reservation";
 import { saveReservation } from "./reservation-store";
 
 export const submitReservation = createServerFn({ method: "POST" })

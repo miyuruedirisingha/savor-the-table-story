@@ -36,9 +36,14 @@ export function About() {
           </div>
           <div className="absolute -bottom-8 -right-4 rounded-xl border border-primary/30 bg-surface px-7 py-5 shadow-card sm:-right-8">
             <p className="font-display text-5xl text-primary">12+</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.25em] text-muted-foreground">Years of craft</p>
+            <p className="mt-1 text-xs uppercase tracking-[0.25em] text-muted-foreground">
+              Years of craft
+            </p>
           </div>
-          <div className="absolute -left-4 -top-4 -z-10 size-32 rounded-2xl border border-primary/40 sm:-left-6 sm:-top-6" aria-hidden />
+          <div
+            className="absolute -left-4 -top-4 -z-10 size-32 rounded-2xl border border-primary/40 sm:-left-6 sm:-top-6"
+            aria-hidden
+          />
         </Reveal>
 
         <div>

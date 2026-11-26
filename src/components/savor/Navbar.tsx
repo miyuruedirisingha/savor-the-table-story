@@ -63,7 +63,10 @@ export function Navbar() {
           : "border-b border-transparent py-6",
       )}
     >
-      <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8"
+      >
         <Logo />
 
         <ul className="hidden items-center gap-9 lg:flex">
