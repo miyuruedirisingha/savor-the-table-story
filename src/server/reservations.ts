@@ -15,7 +15,7 @@ export const submitReservation = createServerFn({ method: "POST" })
 
     return {
       success: true as const,
-      data: saveReservation(result.data),
+      data: await saveReservation(result.data),
       errors: {},
     };
   });

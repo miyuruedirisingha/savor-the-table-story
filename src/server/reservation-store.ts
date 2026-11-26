@@ -1,25 +1,40 @@
+
 import type { ValidatedReservation } from "@/lib/reservation";
+import { getDb } from "./db";
+import { reservations } from "./db/schema";
 
 export type ReservationRecord = ValidatedReservation & {
   id: string;
-  status: "pending";
+  status: "pending" | "confirmed" | "cancelled" | "rejected";
   createdAt: string;
 };
 
-const storeKey = Symbol.for("savor.reservations");
-const globalStore = globalThis as typeof globalThis & {
-  [storeKey]?: ReservationRecord[];
-};
+export async function saveReservation(
+  data: ValidatedReservation
+): Promise<ReservationRecord> {
+  const db = getDb();
 
-const reservations = globalStore[storeKey] ?? (globalStore[storeKey] = []);
+  const [savedReservation] = await db
+    .insert(reservations)
+    .values({
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      date: data.date,
+      time: data.time,
+      guests: String(data.guests),
+      requests: data.requests,
+    })
+    .returning();
 
-export function saveReservation(data: ValidatedReservation): ReservationRecord {
-  const reservation: ReservationRecord = {
+  if (!savedReservation) {
+    throw new Error("Failed to save reservation");
+  }
+
+  return {
     ...data,
-    id: crypto.randomUUID(),
-    status: "pending",
-    createdAt: new Date().toISOString(),
+    id: savedReservation.id,
+    status: savedReservation.status,
+    createdAt: savedReservation.createdAt.toISOString(),
   };
-  reservations.push(reservation);
-  return reservation;
 }
