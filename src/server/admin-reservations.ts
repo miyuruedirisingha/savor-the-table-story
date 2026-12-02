@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { requireAdmin } from "./admin-auth";
+import { requireAdmin } from "./admin-session.server";
 import { getDb } from "./db";
 import { reservations } from "./db/schema";
 
