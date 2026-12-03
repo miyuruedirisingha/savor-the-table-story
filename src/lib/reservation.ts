@@ -37,16 +37,58 @@ export function formatSlot(slot: string) {
   return `${h12}:${m} ${suffix}`;
 }
 
+/** The restaurant is in Colombo, so "today" and "now" always mean Colombo time, on any server or phone. */
+export const RESTAURANT_TIME_ZONE = "Asia/Colombo";
+
+/** A table cannot be requested for a time that is closer than this. */
+export const MIN_NOTICE_MINUTES = 60;
+
+/** Today's date (YYYY-MM-DD) and the time (minutes since midnight) in the restaurant's time zone. */
+export function getRestaurantNow(now: Date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: RESTAURANT_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "0";
+
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    minutes: Number(part("hour")) * 60 + Number(part("minute")),
+  };
+}
+
+function slotToMinutes(slot: string) {
+  const [h, m] = slot.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+/** Like getTimeSlots, but hides times that are already past (or too soon) when the date is today. */
+export function getAvailableSlots(isoDate: string, now = getRestaurantNow()) {
+  const slots = getTimeSlots(isoDate);
+  if (isoDate !== now.date) return slots;
+  return slots.filter((slot) => slotToMinutes(slot) >= now.minutes + MIN_NOTICE_MINUTES);
+}
+
 export const MAX_GUESTS = 12;
 
-export function createReservationSchema(today: string) {
+export function createReservationSchema(today: string, nowMinutes?: number) {
   return z
     .object({
-      name: z.string().trim().min(2, "Please enter your full name"),
+      name: z
+        .string()
+        .trim()
+        .min(2, "Please enter your full name")
+        .max(100, "Please keep your name under 100 characters"),
       email: z
         .string()
         .trim()
         .min(1, "Please enter your email address")
+        .max(254, "Please enter a valid email address")
         .email("Please enter a valid email address"),
       phone: z
         .string()
@@ -63,12 +105,23 @@ export function createReservationSchema(today: string) {
         .int()
         .min(1, "Please select the number of guests")
         .max(MAX_GUESTS, `For groups larger than ${MAX_GUESTS}, please call us`),
-      requests: z.string().max(500, "Please keep requests under 500 characters").optional(),
+      requests: z.string().trim().max(500, "Please keep requests under 500 characters").optional(),
     })
     .refine((v) => !v.date || !v.time || getTimeSlots(v.date).includes(v.time), {
       path: ["time"],
       message: "Please choose a time within our opening hours",
-    });
+    })
+    .refine(
+      (v) =>
+        nowMinutes === undefined ||
+        v.date !== today ||
+        !v.time ||
+        slotToMinutes(v.time) >= nowMinutes + MIN_NOTICE_MINUTES,
+      {
+        path: ["time"],
+        message: "Please choose a time at least 1 hour from now",
+      },
+    );
 }
 
 export type ReservationValues = {
@@ -85,8 +138,8 @@ export type ValidatedReservation = z.infer<ReturnType<typeof createReservationSc
 
 export type ReservationErrors = Partial<Record<keyof ReservationValues, string | undefined>>;
 
-export function validateReservation(values: ReservationValues, today: string) {
-  const result = createReservationSchema(today).safeParse(values);
+export function validateReservation(values: ReservationValues, today: string, nowMinutes?: number) {
+  const result = createReservationSchema(today, nowMinutes).safeParse(values);
   if (result.success)
     return { success: true as const, data: result.data, errors: {} as ReservationErrors };
   const errors: ReservationErrors = {};

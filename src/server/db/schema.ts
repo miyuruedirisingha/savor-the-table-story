@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Reservation status options
 export const reservationStatusEnum = pgEnum("reservation_status", [
@@ -31,6 +31,15 @@ export const reservations = pgTable("reservations", {
     .defaultNow(),
 });
 
+// Counts how often a visitor did something (login attempts, reservation requests).
+// Used to stop password guessing and spam. "key" never contains a raw IP address.
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(1),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // TypeScript types
 export type Reservation = typeof reservations.$inferSelect;
 export type NewReservation = typeof reservations.$inferInsert;
+export type RateLimit = typeof rateLimits.$inferSelect;

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { filterMenu, menuItems } from "@/data/savor";
-import { getTimeSlots, validateReservation, type ReservationValues } from "./reservation";
+import {
+  getAvailableSlots,
+  getRestaurantNow,
+  getTimeSlots,
+  validateReservation,
+  type ReservationValues,
+} from "./reservation";
 
 const today = "2026-11-23"; // a Monday
 const valid: ReservationValues = {
@@ -48,6 +54,84 @@ describe("reservation form rules", () => {
     expect([weekday[0], weekday.at(-1)]).toEqual(["11:00", "21:00"]);
     expect([weekend[0], weekend.at(-1)]).toEqual(["10:00", "22:00"]);
     expect(validateReservation({ ...valid, time: "10:00" }, today).errors.time).toBeDefined();
+  });
+});
+
+describe("restaurant time (Colombo, UTC+5:30)", () => {
+  it("converts a server time in UTC to Colombo date and time", () => {
+    // 14:30 UTC = 20:00 in Colombo
+    expect(getRestaurantNow(new Date("2026-12-02T14:30:00Z"))).toEqual({
+      date: "2026-12-02",
+      minutes: 20 * 60,
+    });
+  });
+
+  it("moves to the next day after 18:30 UTC (midnight in Colombo)", () => {
+    expect(getRestaurantNow(new Date("2026-12-02T18:30:00Z"))).toEqual({
+      date: "2026-12-03",
+      minutes: 0,
+    });
+    expect(getRestaurantNow(new Date("2026-12-02T19:00:00Z"))).toEqual({
+      date: "2026-12-03",
+      minutes: 30,
+    });
+  });
+});
+
+describe("booking for today", () => {
+  const wednesday = "2026-12-02";
+
+  it("hides times that have passed or are less than 1 hour away", () => {
+    const slots = getAvailableSlots(wednesday, { date: wednesday, minutes: 12 * 60 + 10 });
+    expect(slots[0]).toBe("13:30");
+    expect(slots.at(-1)).toBe("21:00");
+  });
+
+  it("offers every time on a future date", () => {
+    const slots = getAvailableSlots("2026-12-03", { date: wednesday, minutes: 20 * 60 });
+    expect(slots).toEqual(getTimeSlots("2026-12-03"));
+  });
+
+  it("offers nothing late in the evening", () => {
+    expect(getAvailableSlots(wednesday, { date: wednesday, minutes: 20 * 60 + 30 })).toEqual([]);
+  });
+
+  it("rejects a time that has already passed today", () => {
+    const r = validateReservation({ ...valid, date: wednesday, time: "11:00" }, wednesday, 14 * 60);
+    expect(r.success).toBe(false);
+    expect(r.errors.time).toBe("Please choose a time at least 1 hour from now");
+  });
+
+  it("accepts a time at least 1 hour away", () => {
+    const r = validateReservation({ ...valid, date: wednesday, time: "19:00" }, wednesday, 14 * 60);
+    expect(r.success).toBe(true);
+  });
+
+  it("does not apply the 1 hour rule to future dates", () => {
+    const r = validateReservation(
+      { ...valid, date: "2026-12-03", time: "11:00" },
+      wednesday,
+      20 * 60,
+    );
+    expect(r.success).toBe(true);
+  });
+});
+
+describe("input limits", () => {
+  it("rejects a name longer than 100 characters", () => {
+    const r = validateReservation({ ...valid, name: "A".repeat(101) }, today);
+    expect(r.errors.name).toBe("Please keep your name under 100 characters");
+  });
+
+  it("rejects an email longer than 254 characters", () => {
+    const r = validateReservation({ ...valid, email: `${"a".repeat(250)}@example.com` }, today);
+    expect(r.errors.email).toBeDefined();
+  });
+
+  it("treats a requests box with only spaces as empty", () => {
+    const r = validateReservation({ ...valid, requests: "     " }, today);
+    expect(r.success).toBe(true);
+    expect(r.success && r.data.requests).toBe("");
   });
 });
 

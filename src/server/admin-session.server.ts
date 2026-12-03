@@ -36,7 +36,7 @@ function base64UrlEncode(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-function base64UrlDecode(value: string): Uint8Array {
+function base64UrlDecode(value: string): Uint8Array<ArrayBuffer> {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
 
   const binary = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4));
@@ -93,16 +93,18 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   return difference === 0;
 }
 
-async function signSession(payload: string): Promise<string> {
-  const secret = getEnvironmentValue("ADMIN_SESSION_SECRET");
-
-  const key = await crypto.subtle.importKey(
+async function getSigningKey(usage: "sign" | "verify"): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
+    new TextEncoder().encode(getEnvironmentValue("ADMIN_SESSION_SECRET")),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"],
+    [usage],
   );
+}
+
+async function signSession(payload: string): Promise<string> {
+  const key = await getSigningKey("sign");
 
   const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
 
@@ -130,16 +132,14 @@ async function verifySessionToken(token: string): Promise<boolean> {
 
     if (!payload || !signature) return false;
 
-    const expectedSignature = await signSession(payload);
-
-    const actualBytes = base64UrlDecode(signature);
-    const expectedBytes = base64UrlDecode(expectedSignature);
-
-    if (actualBytes.length !== expectedBytes.length) {
-      return false;
-    }
-
-    const valid = actualBytes.every((byte, index) => byte === expectedBytes[index]);
+    // crypto.subtle.verify compares the signatures in constant time, so the time it takes
+    // reveals nothing about how close a guessed signature was.
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      await getSigningKey("verify"),
+      base64UrlDecode(signature),
+      new TextEncoder().encode(payload),
+    );
 
     if (!valid) return false;
 

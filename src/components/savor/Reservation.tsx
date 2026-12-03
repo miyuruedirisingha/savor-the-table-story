@@ -7,8 +7,8 @@ import { submitReservation } from "@/server/reservations";
 import {
   MAX_GUESTS,
   formatSlot,
-  getTimeSlots,
-  toISODate,
+  getAvailableSlots,
+  getRestaurantNow,
   validateReservation,
   type ReservationErrors,
   type ReservationValues,
@@ -43,9 +43,9 @@ export function Reservation() {
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
 
-  useEffect(() => setToday(toISODate(new Date())), []);
+  useEffect(() => setToday(getRestaurantNow().date), []);
 
-  const slots = useMemo(() => (values.date ? getTimeSlots(values.date) : []), [values.date]);
+  const slots = useMemo(() => (values.date ? getAvailableSlots(values.date) : []), [values.date]);
 
   const update =
     (key: keyof ReservationValues) =>
@@ -54,7 +54,8 @@ export function Reservation() {
       setValues((v) => {
         const next = { ...v, [key]: value };
         // Clear a time that is no longer offered for the newly chosen date
-        if (key === "date" && next.time && !getTimeSlots(value).includes(next.time)) next.time = "";
+        if (key === "date" && next.time && !getAvailableSlots(value).includes(next.time))
+          next.time = "";
         return next;
       });
       if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
@@ -63,7 +64,8 @@ export function Reservation() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const result = validateReservation(values, toISODate(new Date()));
+    const now = getRestaurantNow();
+    const result = validateReservation(values, now.date, now.minutes);
     if (!result.success) {
       setErrors(result.errors);
       const first = Object.keys(result.errors)[0];
@@ -248,7 +250,11 @@ export function Reservation() {
                     disabled={!values.date}
                   >
                     <option value="">
-                      {values.date ? "Select a time" : "Choose a date first"}
+                      {values.date
+                        ? slots.length > 0
+                          ? "Select a time"
+                          : "No times left on this date"
+                        : "Choose a date first"}
                     </option>
                     {slots.map((s) => (
                       <option key={s} value={s}>
