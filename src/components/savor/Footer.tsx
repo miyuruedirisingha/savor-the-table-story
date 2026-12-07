@@ -1,4 +1,4 @@
-import { contactInfo, navItems, openingHours } from "@/data/savor";
+import { contactInfo, navItems, openingHours, restaurantLocation } from "@/data/savor";
 import { Logo } from "./Logo";
 import { SocialLinks } from "./SocialLinks";
 
@@ -9,8 +9,8 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            A modern international restaurant in Colombo, serving local and world flavors with fresh
-            ingredients and warm hospitality.
+            A modern international restaurant in {restaurantLocation}, serving local and world
+            flavors with fresh ingredients and warm hospitality.
           </p>
           <SocialLinks className="mt-6" />
         </div>

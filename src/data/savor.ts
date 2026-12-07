@@ -154,22 +154,25 @@ export const reviews = [
   },
 ];
 
+export const restaurantLocation = "Badulla, Sri Lanka";
+
+const mapsQuery = encodeURIComponent("NO:6 meda idiya , badulla");
+
 export const contactInfo = {
-  address: "123 Main Street, Colombo, Sri Lanka",
-  phone: "+94 11 234 5678",
-  phoneHref: "tel:+94112345678",
-  email: "hello@savorrestaurant.com",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=123+Main+Street+Colombo+Sri+Lanka",
-  mapsEmbed: "https://www.google.com/maps?q=Main+Street+Colombo+Sri+Lanka&output=embed",
+  address: "NO:6 meda idiya , badulla",
+  phone: "+94 776298873",
+  phoneHref: "tel:+94776298873",
+  email: "amiyuru2@gmail.com",
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`,
+  mapsEmbed: `https://www.google.com/maps?q=${mapsQuery}&output=embed`,
 };
 
 export const openingHours = [
-  { days: "Monday – Friday", hours: "11:00 AM – 10:00 PM" },
-  { days: "Saturday – Sunday", hours: "10:00 AM – 11:00 PM" },
+  { days: "Monday – Friday", hours: "10:00 AM – 11:00 PM (last table booking at 8:00 PM)" },
+  { days: "Saturday – Sunday", hours: "11:00 AM – 11:00 PM (last table booking at 8:00 PM)" },
 ];
 
-export const socialLinks = [
-  { name: "Instagram", href: "https://instagram.com" },
-  { name: "Facebook", href: "https://facebook.com" },
-  { name: "TikTok", href: "https://tiktok.com" },
-] as const;
+export const socialLinks: Array<{
+  name: "Instagram" | "Facebook" | "TikTok";
+  href: string;
+}> = [];

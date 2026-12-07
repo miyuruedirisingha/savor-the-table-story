@@ -10,10 +10,10 @@ import { Navbar } from "@/components/savor/Navbar";
 import { Reservation } from "@/components/savor/Reservation";
 import { Reviews } from "@/components/savor/Reviews";
 import { SpecialOffer } from "@/components/savor/SpecialOffer";
+import { restaurantLocation } from "@/data/savor";
 
-const title = "SAVOR — Modern International Restaurant in Colombo";
-const description =
-  "Good food. Great moments. Discover SAVOR's local and international cuisine in Colombo — explore the menu, view the gallery and reserve your table.";
+const title = `SAVOR — Modern International Restaurant in ${restaurantLocation}`;
+const description = `Good food. Great moments. Discover SAVOR's local and international cuisine in ${restaurantLocation} — explore the menu, view the gallery and reserve your table.`;
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -17,10 +17,10 @@ function isWeekend(isoDate: string) {
 
 /**
  * Bookable time slots for a date, every 30 minutes.
- * Mon–Fri open 11:00–22:00, Sat–Sun 10:00–23:00; last seating one hour before closing.
+ * Mon–Fri open 10:00–20:00, Sat–Sun 11:00–20:00; the restaurant closes at 23:00.
  */
 export function getTimeSlots(isoDate: string) {
-  const [open, lastSeating] = isWeekend(isoDate) ? [10, 22] : [11, 21];
+  const [open, lastSeating] = isWeekend(isoDate) ? [11, 20] : [10, 20];
   const slots: string[] = [];
   for (let h = open; h <= lastSeating; h++) {
     slots.push(`${String(h).padStart(2, "0")}:00`);
@@ -37,7 +37,7 @@ export function formatSlot(slot: string) {
   return `${h12}:${m} ${suffix}`;
 }
 
-/** The restaurant is in Colombo, so "today" and "now" always mean Colombo time, on any server or phone. */
+/** "Today" and "now" use Sri Lanka's Asia/Colombo time zone on any server or phone. */
 export const RESTAURANT_TIME_ZONE = "Asia/Colombo";
 
 /** A table cannot be requested for a time that is closer than this. */
@@ -149,13 +149,3 @@ export function validateReservation(values: ReservationValues, today: string, no
   }
   return { success: false as const, errors };
 }
-
-export const contactSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your name"),
-  email: z
-    .string()
-    .trim()
-    .min(1, "Please enter your email address")
-    .email("Please enter a valid email address"),
-  message: z.string().trim().min(10, "Please write a message of at least 10 characters"),
-});

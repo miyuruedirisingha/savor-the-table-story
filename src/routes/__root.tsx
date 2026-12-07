@@ -11,6 +11,7 @@ import {
 import { type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { restaurantLocation } from "@/data/savor";
 
 import appCss from "../styles.css?url";
 
@@ -79,16 +80,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SAVOR Restaurant" },
+      { title: `SAVOR Restaurant in ${restaurantLocation}` },
       {
         name: "description",
-        content: "SAVOR — modern international restaurant in Colombo, Sri Lanka.",
+        content: `SAVOR — modern international restaurant in ${restaurantLocation}.`,
       },
       { name: "theme-color", content: "#171717" },
-      { property: "og:title", content: "SAVOR Restaurant" },
+      { property: "og:title", content: `SAVOR Restaurant in ${restaurantLocation}` },
       {
         property: "og:description",
-        content: "SAVOR — modern international restaurant in Colombo, Sri Lanka.",
+        content: `SAVOR — modern international restaurant in ${restaurantLocation}.`,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

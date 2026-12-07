@@ -48,12 +48,20 @@ describe("reservation form rules", () => {
     );
   });
 
-  it("only offers times within opening hours (weekday 11:00–21:00, weekend 10:00–22:00)", () => {
+  it("only offers times within opening hours (weekday 10:00–20:00, weekend 11:00–20:00)", () => {
     const weekday = getTimeSlots("2026-11-23");
     const weekend = getTimeSlots("2026-11-28");
-    expect([weekday[0], weekday.at(-1)]).toEqual(["11:00", "21:00"]);
-    expect([weekend[0], weekend.at(-1)]).toEqual(["10:00", "22:00"]);
-    expect(validateReservation({ ...valid, time: "10:00" }, today).errors.time).toBeDefined();
+    expect([weekday[0], weekday.at(-1)]).toEqual(["10:00", "20:00"]);
+    expect([weekend[0], weekend.at(-1)]).toEqual(["11:00", "20:00"]);
+    expect(
+      validateReservation({ ...valid, date: "2026-11-23", time: "09:30" }, today).errors.time,
+    ).toBeDefined();
+    expect(
+      validateReservation({ ...valid, date: "2026-11-28", time: "10:30" }, today).errors.time,
+    ).toBeDefined();
+    expect(
+      validateReservation({ ...valid, date: "2026-11-23", time: "20:30" }, today).errors.time,
+    ).toBeDefined();
   });
 });
 
@@ -84,7 +92,7 @@ describe("booking for today", () => {
   it("hides times that have passed or are less than 1 hour away", () => {
     const slots = getAvailableSlots(wednesday, { date: wednesday, minutes: 12 * 60 + 10 });
     expect(slots[0]).toBe("13:30");
-    expect(slots.at(-1)).toBe("21:00");
+    expect(slots.at(-1)).toBe("20:00");
   });
 
   it("offers every time on a future date", () => {

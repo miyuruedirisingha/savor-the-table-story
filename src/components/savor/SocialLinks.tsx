@@ -14,6 +14,8 @@ function TikTokIcon({ className }: { className?: string }) {
 const icons = { Instagram, Facebook, TikTok: TikTokIcon } as const;
 
 export function SocialLinks({ className }: { className?: string }) {
+  if (socialLinks.length === 0) return null;
+
   return (
     <ul className={cn("flex items-center gap-3", className)}>
       {socialLinks.map(({ name, href }) => {

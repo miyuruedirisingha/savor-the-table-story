@@ -1,6 +1,6 @@
 import { ChefHat, Leaf, Sparkles } from "lucide-react";
 
-import { images } from "@/data/savor";
+import { images, restaurantLocation } from "@/data/savor";
 import { Reveal } from "./Reveal";
 
 const features = [
@@ -61,7 +61,7 @@ export function About() {
               experiences.
             </p>
             <p className="mt-5 leading-relaxed text-muted-foreground">
-              What began as a small family kitchen in the heart of Colombo has grown into a place
+              What began as a small family kitchen in {restaurantLocation} has grown into a place
               where local flavors meet international cuisine. Every plate is cooked to order, every
               guest is welcomed like an old friend.
             </p>
