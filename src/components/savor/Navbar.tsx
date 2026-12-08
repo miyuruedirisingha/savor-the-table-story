@@ -109,6 +109,7 @@ export function Navbar() {
 
       <div
         id="mobile-menu"
+        aria-hidden={!open}
         className={cn(
           "overflow-hidden transition-[max-height,opacity] duration-500 lg:hidden",
           open ? "max-h-[32rem] opacity-100" : "pointer-events-none max-h-0 opacity-0",
