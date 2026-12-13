@@ -1,3 +1,4 @@
+
 import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
@@ -6,8 +7,14 @@ import { requireAdmin } from "./admin-session.server";
 import { getDb } from "./db";
 import { reservations } from "./db/schema";
 import { safeServerError } from "./safe-error.server";
+import { sendReservationStatusEmail } from "./email";
 
-const reservationStatusSchema = z.enum(["pending", "confirmed", "cancelled", "rejected"]);
+const reservationStatusSchema = z.enum([
+  "pending",
+  "confirmed",
+  "cancelled",
+  "rejected",
+]);
 
 const filtersSchema = z.object({
   search: z.string().trim().max(100).optional(),
@@ -18,12 +25,12 @@ const filtersSchema = z.object({
     .optional(),
 });
 
-// In a LIKE search, "%" and "_" are wildcards. Put a backslash in front so they are searched
-// as normal characters.
+// Escape special characters used in SQL LIKE searches.
 function escapeLikePattern(text: string) {
   return text.replace(/[\\%_]/g, "\\$&");
 }
 
+// Get reservations for the Admin Dashboard.
 export const getAdminReservations = createServerFn({
   method: "GET",
 })
@@ -46,7 +53,10 @@ export const getAdminReservations = createServerFn({
       const searchPattern = `%${escapeLikePattern(data.search)}%`;
 
       conditions.push(
-        or(ilike(reservations.name, searchPattern), ilike(reservations.email, searchPattern))!,
+        or(
+          ilike(reservations.name, searchPattern),
+          ilike(reservations.email, searchPattern),
+        )!,
       );
     }
 
@@ -72,6 +82,7 @@ export const getAdminReservations = createServerFn({
     }));
   });
 
+// Update reservation status and send customer email.
 export const updateReservationStatus = createServerFn({
   method: "POST",
 })
@@ -96,6 +107,11 @@ export const updateReservationStatus = createServerFn({
         .returning({
           id: reservations.id,
           status: reservations.status,
+          name: reservations.name,
+          email: reservations.email,
+          date: reservations.date,
+          time: reservations.time,
+          guests: reservations.guests,
         });
     } catch (error) {
       throw safeServerError(
@@ -109,8 +125,34 @@ export const updateReservationStatus = createServerFn({
       throw new Error("Reservation not found.");
     }
 
+    let emailSent = false;
+
+    // Do not send an email when the status is pending.
+    if (data.status !== "pending") {
+      try {
+        await sendReservationStatusEmail(
+          {
+            name: updatedReservation.name,
+            email: updatedReservation.email,
+            date: updatedReservation.date,
+            time: updatedReservation.time,
+            guests: updatedReservation.guests,
+          },
+          data.status,
+        );
+
+        emailSent = true;
+      } catch (error) {
+        console.error("Reservation email failed:", error);
+      }
+    }
+
     return {
       success: true as const,
-      reservation: updatedReservation,
+      reservation: {
+        id: updatedReservation.id,
+        status: updatedReservation.status,
+      },
+      emailSent,
     };
   });
