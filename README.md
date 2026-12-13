@@ -30,17 +30,26 @@ SAVOR is a full-stack restaurant reservation management system developed as a ha
 
 ## Application Architecture
 
-```mermaid
+
 flowchart TD
     A[Customer] --> B[React Frontend]
     C[Admin] --> B
+
     B --> D[TanStack Start Server Functions]
-    D --> E[Validation and Rate Limiting]
-    E --> F[Drizzle ORM]
-    F --> G[(Neon PostgreSQL)]
-    D --> H[Resend Email API]
-    D --> I[Cloudflare Workers]
-```
+
+    D --> E[Server-side Validation]
+    E --> F[Rate Limiting]
+    F --> G[Admin Authentication and Authorization]
+
+    G --> H[Drizzle ORM]
+    H --> I[(Neon PostgreSQL)]
+
+    G --> J[Resend Email API]
+    J --> K[Email Notifications]
+
+    L[Cloudflare Workers] -. Deployment Target .-> D
+    M[Wrangler CLI] -. Deployment Tool .-> L
+
 
 ## Local Development Setup
 
