@@ -1,84 +1,139 @@
-# SAVOR — The Table Story
+# SAVOR – Restaurant Reservation Management System
 
-SAVOR is a restaurant website with a customer reservation flow and a password-protected admin panel. It uses React, TypeScript, TanStack Start, Tailwind CSS, Drizzle ORM, and Neon PostgreSQL.
+SAVOR is a full-stack restaurant reservation management system developed as a hands-on learning project. It allows customers to submit table reservations and provides an admin dashboard to manage bookings.
 
-## Requirements
+## Features
+
+- Customer reservation form
+- Reservation data stored in PostgreSQL
+- Secure admin login
+- Admin dashboard to view and manage reservations
+- Search and filter reservations
+- Confirm, cancel, and reject reservations
+- Email notification integration using Resend
+- Reservation request rate limiting
+- Server-side validation
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Tailwind CSS |
+| Full-stack Framework | TanStack Start |
+| Database | Neon PostgreSQL |
+| ORM | Drizzle ORM |
+| Validation | Zod |
+| Email Service | Resend |
+| Development & Build | Vite, npm |
+| Deployment Platform | Cloudflare Workers |
+| Deployment CLI | Wrangler |
+
+## Application Architecture
+
+```mermaid
+flowchart TD
+    A[Customer] --> B[React Frontend]
+    C[Admin] --> B
+    B --> D[TanStack Start Server Functions]
+    D --> E[Validation and Rate Limiting]
+    E --> F[Drizzle ORM]
+    F --> G[(Neon PostgreSQL)]
+    D --> H[Resend Email API]
+    D --> I[Cloudflare Workers]
+```
+
+## Local Development Setup
+
+### Prerequisites
 
 - Node.js 22
 - npm
-- A Neon PostgreSQL database for reservations and rate limits
+- Neon PostgreSQL account
+- Resend account (for email notifications)
 
-## Local setup
+### Installation
 
-1. Install dependencies:
-
-   ```sh
-   npm install
-   ```
-
-2. Create a local `.env` file with the environment variable names listed below. Keep all values private; `.env` is ignored by Git.
-3. Create the database tables using the migration and SQL instructions below.
-4. From the project root, run the admin setup helper to create a new password hash and session secret:
-
-   ```sh
-   node scripts/set-admin-secrets.mjs
-   node scripts/check-admin-env.mjs
-   ```
-
-   The checker reports whether values are present; it does not print their values.
-
-5. Start the development server:
-
-   ```sh
-   npm run dev
-   ```
-
-## Environment variable names
-
-Set these variable names in the appropriate local or Cloudflare environment. This README intentionally contains no values.
-
-- `DATABASE_URL`
-- `ADMIN_EMAIL`
-- `ADMIN_PASSWORD_HASH`
-- `ADMIN_SESSION_SECRET`
-
-The local admin setup helper writes the password hash and session secret to `.env`. It also creates an ignored `.env.backup.local` copy. It handles the special `$` escaping required for hashes in `.env`; Cloudflare secrets and `.dev.vars` use raw values without backslashes.
-
-## Database setup
-
-The Drizzle schema is in `src/server/db/schema.ts`. Apply the migration in `drizzle/` to create the `reservation_status` enum and `reservations` table. The application also requires the rate-limit table. In the Neon SQL Editor, run:
-
-```sql
-CREATE TABLE IF NOT EXISTS rate_limits (
-  key text PRIMARY KEY,
-  count integer NOT NULL DEFAULT 1,
-  window_start timestamptz NOT NULL DEFAULT now()
-);
+```bash
+git clone https://github.com/miyuruedirisingha/savor-the-table-story.git
+cd savor-the-table-story
+npm install
 ```
 
-Do not use `drizzle-kit push` against production.
+### Environment Variables
 
-## Useful scripts
+Create a `.env` file in the project root.
 
-```sh
-npm run dev          # Start the Vite development server
-npx tsc --noEmit     # Type-check the project
-npm run lint         # Run ESLint
-npm test             # Run unit tests
-npm run build:check  # Build the production Worker and static assets
-npm run preview      # Build and start Wrangler locally; requires your .dev.vars
-npm run deploy       # Build and deploy with Wrangler
+Configure the following variables:
+
+```env
+DATABASE_URL=your_neon_database_url
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD_HASH=your_admin_password_hash
+ADMIN_SESSION_SECRET=your_session_secret
+RESEND_API_KEY=your_resend_api_key
 ```
 
-## Cloudflare deployment
+**Security:** Never commit `.env`, API keys, database credentials, or admin secrets to GitHub.
 
-1. Log in with `npx wrangler login`.
-2. Add each production variable using `npx wrangler secret put NAME`; enter its value only at Wrangler's prompt.
-3. Deploy with `npm run deploy`.
+### Database Setup
 
-Do not commit `.env`, `.dev.vars`, or `*.local` files. Use a new strong admin password and session secret for production.
+The project uses Neon PostgreSQL with Drizzle ORM.
 
-## Resetting the admin password
+Apply the database migration files from the `drizzle/` directory and configure the required rate-limit table using the project's database setup instructions.
 
-- **Local:** Run `node scripts/set-admin-secrets.mjs` from the project root and choose a new password. The helper updates the local hash and session secret.
-- **Cloudflare:** Generate a new password hash locally, then update `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` with `npx wrangler secret put NAME`. Enter raw values at the prompts; do not include `.env` backslashes.
+### Run Locally
+
+```bash
+npm run dev
+```
+
+Open the local development URL displayed in your terminal.
+
+## Quality Checks
+
+Run these commands before deployment:
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build:check
+```
+
+## Deployment
+
+The project is configured for Cloudflare Workers deployment using Wrangler.
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+Configure production environment secrets in Cloudflare before deployment.
+
+## Email Notification Notes
+
+Resend is integrated for reservation status notifications.
+
+The current Resend testing sender has recipient restrictions. Sending emails to arbitrary customer addresses requires a verified sending domain. The email integration is therefore demonstrated in testing mode.
+
+## DevOps Learning Objectives
+
+This project provides hands-on practice with:
+
+- Environment variable and secret management
+- Application build and deployment
+- Database connectivity
+- Server-side application architecture
+- Production configuration
+- Type checking, linting, and automated tests
+- Cloud deployment using Wrangler
+
+## Demo
+
+- **Demo Video:** Coming soon
+- **Architecture Diagram:** Included above
+
+## Project Status
+
+Developed as a practical full-stack and DevOps learning project.
